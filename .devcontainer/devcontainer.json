@@ -1,0 +1,69 @@
+{
+  "name": "WPILib Robot Development",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  // Codespaces: a 2-core machine is too small for Gradle + Java LS + sim + desktop.
+  "hostRequirements": {
+    "cpus": 4,
+    "memory": "16gb",
+    "storage": "32gb"
+  },
+  // onCreate and updateContent run during Codespaces prebuilds, so the WPILib tool
+  // downloads and the Gradle dependency cache are baked into the prebuilt snapshot.
+  "onCreateCommand": "bash .devcontainer/on-create.sh",
+  "updateContentCommand": "sh ./gradlew dependencies --no-daemon -q",
+  "postAttachCommand": "bash .devcontainer/post-attach.sh",
+  "features": {
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "25",
+      "jdkDistro": "tem"
+    },
+    "ghcr.io/devcontainers/features/git:1": {},
+    "ghcr.io/devcontainers/features/desktop-lite:1": {
+      "password": "vscode",
+      "webPort": "6080",
+      "vncPort": "5901"
+    }
+  },
+  "containerEnv": {
+    "DISPLAY": ":1",
+    "WPILIB_SIMULATION": "true"
+  },
+  "runArgs": [
+    "--shm-size=2g"
+  ],
+  "forwardPorts": [
+    6080
+  ],
+  "portsAttributes": {
+    "6080": {
+      "label": "Desktop (noVNC, password: vscode)",
+      "onAutoForward": "notify"
+    },
+    "5901": {
+      "label": "VNC",
+      "onAutoForward": "silent"
+    },
+    "5810": {
+      "label": "NetworkTables",
+      "onAutoForward": "silent"
+    },
+    "3300": {
+      "label": "HALSim WebSocket",
+      "onAutoForward": "silent"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "settings": {
+        // JAVA_HOME from the Java feature; also symlinked as <wpilib home>/jdk.
+        "java.jdt.ls.java.home": "/usr/local/sdkman/candidates/java/current"
+      },
+      "extensions": [
+        "vscjava.vscode-java-pack",
+        "vscjava.vscode-gradle"
+      ]
+    }
+  }
+}
